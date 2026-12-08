@@ -103,6 +103,10 @@ main{padding:0 max(4vw,14px) calc(110px + env(safe-area-inset-bottom));margin-to
 .rt{display:flex;flex-direction:column;gap:0}.rt span{font-size:13px;color:var(--mute)}.rt b{font-size:clamp(20px,5.5vw,28px);color:var(--navy);line-height:1.2}.rt small{font-size:11.5px;color:var(--mute)}
 .rbtn{min-height:40px;font-size:13.5px}.rmeta{grid-column:1/-1;font-size:12px;color:var(--mute)}
 body:not(.mgr) .rates{grid-template-columns:1fr 1fr}
+.haml{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:14px 16px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-inline-start:5px solid var(--navy)}
+.haml .hk{display:flex;flex-direction:column}.haml .hk b{font-size:20px;color:var(--navy)}.haml .hk small{font-size:12px;color:var(--mute)}
+.haml .hv{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.haml #hU{font-size:clamp(22px,6vw,30px);font-weight:700}.haml #hI{font-size:15px;font-weight:600;color:var(--mute)}
+.pos{color:var(--ok)!important}.neg2{color:var(--out)!important}
 .bal{cursor:default}.bal.buy .v{color:var(--in)}.bal.sell .v{color:var(--out)}
 .entry{grid-template-columns:1fr 1fr!important}
 .kind{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:12px;padding:4px;gap:4px}
@@ -258,6 +262,8 @@ dialog label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
   <div class="bal sell"><div class="k"><span>المباع اليوم</span><span class="chip">بيع</span></div><div class="v num" id="tSellU">0</div>
    <div class="rw"><span>استلمنا دينار</span><b class="num" id="tSellI">0</b></div><div class="rw"><span>عدد العمليات</span><b class="num" id="tSellN">0</b></div></div>
  </div>
+ <div class="haml"><div class="hk"><b>الحمل</b><small>مجموع البيع − مجموع الشراء</small></div>
+  <div class="hv"><span class="num" id="hU">0</span><span class="num" id="hI">0</span></div></div>
  <div class="install" id="inst" hidden><span>ثبّت التطبيق على تلفونك حتى يفتح مثل أي تطبيق.</span><button id="instBtn" class="primary">تثبيت</button></div>
 
  <form class="panel entry" id="addf" autocomplete="off">
@@ -333,6 +339,6 @@ dialog label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
 <script src="lib/supabase.js"></script>
 <script src="lib/qrcode.js"></script>
 <script src="config.js?v=1"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

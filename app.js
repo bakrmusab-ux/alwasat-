@@ -63,6 +63,7 @@ $('jc').addEventListener('input',()=>{const v=fmtCode($('jc').value);$('jc').val
 $('toJoin').onclick=()=>{$('jErr').textContent='';showAuth(true)};$('toLogin').onclick=()=>showAuth(false);
 
 /* ---------- day ---------- */
+const sgn=n=>(n>0?'+':n<0?'−':'')+fmt(Math.abs(n));
 const sums=list=>{const t={buy:{u:0,i:0,n:0},sell:{u:0,i:0,n:0}};for(const x of list){const k=t[x.kind];k.u+=+x.usd;k.i+=+x.iqd;k.n++}return t};
 function renderRates(){
   $('rBuy').textContent=rates.buy?fmt(rates.buy):'—';$('rSell').textContent=rates.sell?fmt(rates.sell):'—';
@@ -78,6 +79,8 @@ function render(){
   const t=sums(docs);
   $('tBuyU').textContent='$ '+fmt(t.buy.u);$('tBuyI').textContent=fmt(t.buy.i);$('tBuyN').textContent=t.buy.n;
   $('tSellU').textContent='$ '+fmt(t.sell.u);$('tSellI').textContent=fmt(t.sell.i);$('tSellN').textContent=t.sell.n;
+  const hu=t.sell.u-t.buy.u,hi=t.sell.i-t.buy.i;$('hU').textContent='$ '+sgn(hu);$('hI').textContent=sgn(hi)+' دينار';
+  $('hU').className='num'+(hu>0?' pos':hu<0?' neg2':'');
   const ids=[...new Map(docs.map(x=>[x.by||'',x.who||'']))];
   if(filterBy!==null&&!ids.some(([i])=>i===filterBy))filterBy=null;
   $('chips').style.display=ids.length>1||filterBy!==null?'':'none';
@@ -138,7 +141,7 @@ async function resetDay(){if(!isMgr()||busy)return;if(!docs.length)return toast(
   if(!await ask('تصفير اليوم؟',`راح تنمسح كل عمليات يوم ${dayN(date)} ${dmy(date)} (${docs.length} عملية). تنحفظ نسخة بالسجل وتگدر تسترجعها.`,'نعم، صفّر'))return;
   busy=true;try{const n=await rpc('reset_day',{day:date});toast('انصفّر اليوم ('+n+' عملية) وانحفظت نسخة بالسجل');notify();loadDay(true)}catch(e){fail(e)}busy=false}
 async function copySum(){const t=sums(docs);
-  const txt=`برنامج الوسط · ${dayN(date)} ${dmy(date)}\nسعر الشراء: ${fmt(rates.buy)} · سعر البيع: ${fmt(rates.sell)} (لكل 100$)\nمجموع الشراء: $ ${fmt(t.buy.u)} = ${fmt(t.buy.i)} دينار (${t.buy.n} عملية)\nمجموع البيع: $ ${fmt(t.sell.u)} = ${fmt(t.sell.i)} دينار (${t.sell.n} عملية)`;
+  const txt=`برنامج الوسط · ${dayN(date)} ${dmy(date)}\nسعر الشراء: ${fmt(rates.buy)} · سعر البيع: ${fmt(rates.sell)} (لكل 100$)\nمجموع الشراء: $ ${fmt(t.buy.u)} = ${fmt(t.buy.i)} دينار (${t.buy.n} عملية)\nمجموع البيع: $ ${fmt(t.sell.u)} = ${fmt(t.sell.i)} دينار (${t.sell.n} عملية)\nالحمل: $ ${sgn(t.sell.u-t.buy.u)} · ${sgn(t.sell.i-t.buy.i)} دينار`;
   try{await navigator.clipboard.writeText(txt);toast('انسخ الملخص')}catch(e){try{await navigator.share({text:txt})}catch(_){toast('ما گدرت أنسخ')}}}
 
 /* ---------- team ---------- */
@@ -234,7 +237,7 @@ function buildPages(){
   const rows=docs.length?docs:[];
   const head=`<div class="ph"><span class="pd">اليوم\\${dayN(date)}</span><span class="pt num">${dmy(date)}</span><span class="pr">برنامج الوسط</span></div>`;
   const th=`<thead><tr><th style="width:6%">#</th><th style="width:9%">الوقت</th><th style="width:25%">الاسم</th><th style="width:9%">النوع</th><th style="width:16%">الدولار</th><th style="width:13%">السعر</th><th style="width:22%">الدينار</th></tr></thead>`;
-  const ROW=22,TOP=26+58+28,BOT=34,H=1123,SUMH=5*32+16;
+  const ROW=22,TOP=26+58+28,BOT=34,H=1123,SUMH=7*32+16;
   const pages=[];let i=0;const n=rows.length;
   while(i<n||!pages.length){
     const cap=Math.floor((H-TOP-BOT)/ROW);let body='';const start=i;
@@ -249,7 +252,8 @@ function buildPages(){
   const t=sums(docs),avg=k=>t[k].u?fmt(Math.round(t[k].i*100/t[k].u)):'—';
   const sum=`<table class="sum"><tr class="w"><td class="l">سعر اليوم (لكل 100$)</td><td class="v num">شراء ${fmt(rates.buy)} · بيع ${fmt(rates.sell)}</td></tr>`+
     `<tr class="b"><td class="l">مجموع الشراء (${t.buy.n} عملية)</td><td class="v num">$ ${fmt(t.buy.u)}</td></tr><tr class="b"><td class="l">دينار مدفوع · معدل ${avg('buy')}</td><td class="v num">د.ع. ${fmt(t.buy.i)}</td></tr>`+
-    `<tr class="r"><td class="l">مجموع البيع (${t.sell.n} عملية)</td><td class="v num">$ ${fmt(t.sell.u)}</td></tr><tr class="r"><td class="l">دينار مستلم · معدل ${avg('sell')}</td><td class="v num">د.ع. ${fmt(t.sell.i)}</td></tr></table>`;
+    `<tr class="r"><td class="l">مجموع البيع (${t.sell.n} عملية)</td><td class="v num">$ ${fmt(t.sell.u)}</td></tr><tr class="r"><td class="l">دينار مستلم · معدل ${avg('sell')}</td><td class="v num">د.ع. ${fmt(t.sell.i)}</td></tr>`+
+    `<tr class="w"><td class="l">الحمل بالدولار (البيع − الشراء)</td><td class="v" style="font-size:20px;direction:rtl;text-align:left">${(t.sell.u-t.buy.u)<0?'سالب ':(t.sell.u-t.buy.u)>0?'موجب ':''}<span class="num">$ ${fmt(Math.abs(t.sell.u-t.buy.u))}</span></td></tr><tr class="w"><td class="l">الحمل بالدينار</td><td class="v" style="font-size:20px;direction:rtl;text-align:left">${(t.sell.i-t.buy.i)<0?'سالب ':(t.sell.i-t.buy.i)>0?'موجب ':''}<span class="num">${fmt(Math.abs(t.sell.i-t.buy.i))}</span> د.ع.</td></tr></table>`;
   const lastP=pages[pages.length-1];
   if(lastP.fits)lastP.html+=sum;else pages.push({html:head+sum});
   return pages.map((p,k)=>`<div class="pg">${p.html}<div class="pf"><span>برنامج الوسط</span><span>${pages.length>1?'صفحة '+(k+1)+' من '+pages.length:''}</span></div></div>`);

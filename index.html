@@ -262,7 +262,7 @@ dialog label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
 
  <form class="panel entry" id="addf" autocomplete="off">
   <div class="kind"><button type="button" data-k="buy" class="on">شراء دولار</button><button type="button" data-k="sell">بيع دولار</button></div>
-  <input class="fld full" id="nm" list="names" placeholder="اسم الزبون" aria-label="اسم الزبون" enterkeyhint="next">
+  <input class="fld full" id="nm" list="names" placeholder="اسم الزبون (اختياري)" aria-label="اسم الزبون (اختياري)" enterkeyhint="next">
   <label class="lb"><span>المبلغ بالدولار $</span><input class="fld amt" id="am" inputmode="numeric" placeholder="0" enterkeyhint="next"></label>
   <label class="lb"><span>السعر لكل 100$</span><input class="fld amt" id="rt" inputmode="numeric" placeholder="0" enterkeyhint="done"></label>
   <div class="calc"><span>المبلغ بالدينار</span><b class="num" id="calc">0</b></div>
@@ -333,6 +333,6 @@ dialog label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
 <script src="lib/supabase.js"></script>
 <script src="lib/qrcode.js"></script>
 <script src="config.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

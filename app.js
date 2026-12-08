@@ -85,7 +85,7 @@ function render(){
   const q=$('q').value.trim(),list=docs.filter(x=>(filterBy===null||(x.by||'')===filterBy)&&(!q||String(x.name).includes(q)));
   const f=sums(list);
   let body=list.map((x,k)=>{const nw=!first&&!seen.has(x.id)?' new':'',w=x.by===S.id?'أنت':(x.who||''),id=esc(x.id),c=x.kind==='buy'?'b':'s';
-    return `<tr><td class="x${nw}" data-id="${id}" style="text-align:center;color:var(--mute)">${k+1}</td><td class="nm${nw}" data-id="${id}">${esc(x.name)}<span class="w">${esc(w)}${w?' · ':''}<span class="num">${hm(x.ts)}</span></span></td>`+
+    return `<tr><td class="x${nw}" data-id="${id}" style="text-align:center;color:var(--mute)">${k+1}</td><td class="nm${nw}" data-id="${id}">${x.name?esc(x.name):'<span style="color:var(--mute);font-weight:400">بدون اسم</span>'}<span class="w">${esc(w)}${w?' · ':''}<span class="num">${hm(x.ts)}</span></span></td>`+
       `<td class="k ${c}${nw}" data-id="${id}">${KIND[x.kind]}</td><td class="x ${x.kind==='buy'?'cin':'cout'}${nw}" data-id="${id}">${fmt(x.usd)}</td><td class="x${nw}" data-id="${id}">${fmt(x.rate)}</td><td class="x${nw}" data-id="${id}">${fmt(x.iqd)}</td></tr>`}).join('');
   if(!list.length)body=`<tr><td colspan="6" class="e" style="text-align:center;color:var(--mute);height:70px">${q||filterBy!==null?'ماكو نتائج':'ماكو عمليات بهذا اليوم بعد'}</td></tr>`;
   $('led').innerHTML=`<colgroup><col style="width:8%"><col style="width:24%"><col style="width:11%"><col style="width:17%"><col style="width:17%"><col style="width:23%"></colgroup>`+
@@ -96,7 +96,7 @@ function render(){
 }
 async function loadDay(quiet){
   const seq=++loadSeq,d=date;
-  try{const data=await rpc('get_day',{day:d});if(seq!==loadSeq)return;docs=data||[];docs.forEach(x=>names.add(x.name));render();if(!quiet)live(ch&&chOk?'متصل · مباشر':'متصل',true)}
+  try{const data=await rpc('get_day',{day:d});if(seq!==loadSeq)return;docs=data||[];docs.forEach(x=>x.name&&names.add(x.name));render();if(!quiet)live(ch&&chOk?'متصل · مباشر':'متصل',true)}
   catch(e){if(seq===loadSeq)live('ما گدرنا نوصل، تأكد من الإنترنت')}
 }
 async function loadRates(){try{rates=await rpc('get_rates')||rates;renderRates()}catch(e){}}
@@ -105,14 +105,13 @@ function notify(d,what){try{ch&&ch.send({type:'broadcast',event:'chg',payload:{d
 
 async function add(){
   const name=$('nm').value.trim(),usd=parse($('am').value),rate=parse($('rt').value);
-  if(!name){$('nm').focus();return toast('اكتب اسم الزبون')}
   if(!usd){$('am').focus();return toast('اكتب المبلغ بالدولار')}
   if(!rate){$('rt').focus();return toast('اكتب السعر لكل 100$')}
   if(rates[kind]&&Math.abs(rate-rates[kind])>rates[kind]*0.05&&!await ask('السعر بعيد عن سعر اليوم',`سعر ${KIND[kind]} اليوم ${fmt(rates[kind])} وكتبت ${fmt(rate)}. متأكد؟`,'نعم، سجّل'))return;
   $('nm').value='';$('am').value='';rateTouched=false;renderRates();$('nm').focus();
   const tmp={id:'tmp'+Date.now(),kind,name,usd,rate,iqd:iqdOf(usd,rate),by:S.id,who:S.name,ts:new Date().toISOString()};
   docs=docs.concat(tmp);render();
-  try{await rpc('add_trade',{day:date,k:kind,nm:name,u:usd,r:rate});names.add(name);renderNames();notify();await loadDay(true);toast(`انسجل ${KIND[kind]} $ ${fmt(usd)} = ${fmt(iqdOf(usd,rate))} دينار`)}
+  try{await rpc('add_trade',{day:date,k:kind,nm:name,u:usd,r:rate});if(name)names.add(name);renderNames();notify();await loadDay(true);toast(`انسجل ${KIND[kind]} $ ${fmt(usd)} = ${fmt(iqdOf(usd,rate))} دينار`)}
   catch(e){docs=docs.filter(x=>x!==tmp);render();fail(e)}
 }
 function renderNames(){$('names').innerHTML=[...names].slice(0,500).map(n=>`<option value="${esc(n)}">`).join('')}
@@ -122,7 +121,7 @@ function openEdit(id){const x=docs.find(d=>d.id===id);if(!x||String(x.id).starts
 function setEK(v){editKind=v;$('eIn').classList.toggle('on',v==='buy');$('eOut').classList.toggle('on',v==='sell')}
 $('eIn').onclick=()=>setEK('buy');$('eOut').onclick=()=>setEK('sell');$('eCancel').onclick=()=>$('dlg').close();
 $('eAm').addEventListener('input',eCalc);$('eRt').addEventListener('input',eCalc);
-$('eSave').onclick=async()=>{const x=editing;if(!x)return;const name=$('eNm').value.trim(),u=parse($('eAm').value),r=parse($('eRt').value);if(!name||!u||!r)return toast('الاسم والمبلغ والسعر مطلوبات');$('dlg').close();
+$('eSave').onclick=async()=>{const x=editing;if(!x)return;const name=$('eNm').value.trim(),u=parse($('eAm').value),r=parse($('eRt').value);if(!u||!r)return toast('المبلغ والسعر مطلوبات');$('dlg').close();
   if(name===x.name&&u===+x.usd&&r===+x.rate&&editKind===x.kind)return;
   try{await rpc('update_trade',{tid:x.id,k:editKind,nm:name,u,r});toast('انحفظ التعديل');notify();loadDay(true)}catch(e){fail(e)}};
 $('eDel').onclick=async()=>{const x=editing;if(!x)return;$('dlg').close();
@@ -186,7 +185,7 @@ $('logout1').onclick=async()=>{if(await ask('تسجيل خروج؟','تحتاج 
 /* ---------- log ---------- */
 function logText(l){const x=l.data||{},on=x.d?' · يوم '+dmy(x.d):'';
   switch(l.act){
-    case'add':return[x.kind==='buy'?'+':'−',x.kind==='buy'?'add':'del',`${KIND[x.kind]||''} $ ${fmt(x.usd)} × ${fmt(x.rate)} = ${fmt(x.iqd)} · ${x.name}${on}`];
+    case'add':return[x.kind==='buy'?'+':'−',x.kind==='buy'?'add':'del',`${KIND[x.kind]||''} $ ${fmt(x.usd)} × ${fmt(x.rate)} = ${fmt(x.iqd)}${x.name?' · '+x.name:''}${on}`];
     case'edit':return['✎','edit',`تعديل ${x.name}: $ ${fmt(x.from_usd)} × ${fmt(x.from_rate)} ← $ ${fmt(x.usd)} × ${fmt(x.rate)}${on}`];
     case'del':return['×','del',`حذف ${KIND[x.kind]||''} $ ${fmt(x.usd)} · ${x.name}${on}`];
     case'rates':return['₪','edit',`سعر جديد: شراء ${fmt(x.buy)} · بيع ${fmt(x.sell)} (كان ${fmt(x.old_buy)} / ${fmt(x.old_sell)})`];

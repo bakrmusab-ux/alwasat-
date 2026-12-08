@@ -89,12 +89,12 @@ function render(){
   const f=sums(list);
   let body=list.map((x,k)=>{const nw=!first&&!seen.has(x.id)?' new':'',w=x.by===S.id?'أنت':(x.who||''),id=esc(x.id),c=x.kind==='buy'?'b':'s';
     return `<tr><td class="x${nw}" data-id="${id}" style="text-align:center;color:var(--mute)">${k+1}</td><td class="nm${nw}" data-id="${id}">${x.name?esc(x.name):'<span style="color:var(--mute);font-weight:400">بدون اسم</span>'}<span class="w">${esc(w)}${w?' · ':''}<span class="num">${hm(x.ts)}</span></span></td>`+
-      `<td class="k ${c}${nw}" data-id="${id}">${KIND[x.kind]}</td><td class="x ${x.kind==='buy'?'cin':'cout'}${nw}" data-id="${id}">${fmt(x.usd)}</td><td class="x${nw}" data-id="${id}">${fmt(x.rate)}</td><td class="x${nw}" data-id="${id}">${fmt(x.iqd)}</td></tr>`}).join('');
+      `<td class="k ${c}${nw}" data-id="${id}">${KIND[x.kind]}</td><td class="x ${x.kind==='buy'?'cout':'cin'}${nw}" data-id="${id}">${fmt(x.usd)}</td><td class="x${nw}" data-id="${id}">${fmt(x.rate)}</td><td class="x${nw}" data-id="${id}">${fmt(x.iqd)}</td></tr>`}).join('');
   if(!list.length)body=`<tr><td colspan="6" class="e" style="text-align:center;color:var(--mute);height:70px">${q||filterBy!==null?'ماكو نتائج':'ماكو عمليات بهذا اليوم بعد'}</td></tr>`;
   $('led').innerHTML=`<colgroup><col style="width:8%"><col style="width:24%"><col style="width:11%"><col style="width:17%"><col style="width:17%"><col style="width:23%"></colgroup>`+
     `<thead><tr><th>#</th><th>الاسم</th><th style="text-align:center">النوع</th><th class="x">دولار $</th><th class="x">السعر</th><th class="x">دينار</th></tr></thead><tbody>${body}</tbody>`+
-    `<tfoot><tr><td></td><td>مجموع الشراء</td><td class="k b">${f.buy.n}</td><td class="x cin">${fmt(f.buy.u)}</td><td class="x">${f.buy.u?fmt(Math.round(f.buy.i*100/f.buy.u)):''}</td><td class="x">${fmt(f.buy.i)}</td></tr>`+
-    `<tr><td></td><td>مجموع البيع</td><td class="k s">${f.sell.n}</td><td class="x cout">${fmt(f.sell.u)}</td><td class="x">${f.sell.u?fmt(Math.round(f.sell.i*100/f.sell.u)):''}</td><td class="x">${fmt(f.sell.i)}</td></tr></tfoot>`;
+    `<tfoot><tr><td></td><td>مجموع الشراء</td><td class="k b">${f.buy.n}</td><td class="x cout">${fmt(f.buy.u)}</td><td class="x">${f.buy.u?fmt(Math.round(f.buy.i*100/f.buy.u)):''}</td><td class="x">${fmt(f.buy.i)}</td></tr>`+
+    `<tr><td></td><td>مجموع البيع</td><td class="k s">${f.sell.n}</td><td class="x cin">${fmt(f.sell.u)}</td><td class="x">${f.sell.u?fmt(Math.round(f.sell.i*100/f.sell.u)):''}</td><td class="x">${fmt(f.sell.i)}</td></tr></tfoot>`;
   docs.forEach(x=>seen.add(x.id));first=false;
 }
 async function loadDay(quiet){
@@ -162,7 +162,7 @@ function renderTeam(){
     return`<div class="mem${m.active?'':' off'}"><div class="mh"><span class="av${isOn?' on':''}">${esc(ini(m.name))}</span><span><div class="t">${esc(n)}</div>
       <div class="m">${m.last_in?'دخل '+dt(m.last_in)+'<span class="num">'+hm(m.last_in)+'</span>':'ما دخل بعد'}${m.last_out?' · خرج <span class="num">'+hm(m.last_out)+'</span>':''}${m.active?'':' · موقوف'}</div></span>
       <span class="sp">${m.active?st:''}${btn}</span></div>
-      ${+m.n?`<div class="ug"><span class="h">${m.n} عملية</span><span class="h a">دولار</span><span class="h a">دينار</span><span>شراء</span><span class="a num cin">${fmt(m.buy_usd)}</span><span class="a num">${fmt(m.buy_iqd)}</span><span>بيع</span><span class="a num cout">${fmt(m.sell_usd)}</span><span class="a num">${fmt(m.sell_iqd)}</span></div>`:''}</div>`}).join(''):'<div class="empty">ماكو أعضاء بعد</div>';
+      ${+m.n?`<div class="ug"><span class="h">${m.n} عملية</span><span class="h a">دولار</span><span class="h a">دينار</span><span>شراء</span><span class="a num cout">${fmt(m.buy_usd)}</span><span class="a num">${fmt(m.buy_iqd)}</span><span>بيع</span><span class="a num cin">${fmt(m.sell_usd)}</span><span class="a num">${fmt(m.sell_iqd)}</span></div>`:''}</div>`}).join(''):'<div class="empty">ماكو أعضاء بعد</div>';
 }
 $('mems').addEventListener('click',async e=>{const b=e.target.closest('button[data-mid]');if(!b)return;const on=b.dataset.on==='1';
   if(!on&&!await ask('إيقاف الموظف؟','ما يگدر يدخل للتطبيق بعد، وحركاته تبقى محفوظة.','إيقاف'))return;
@@ -188,7 +188,7 @@ $('logout1').onclick=async()=>{if(await ask('تسجيل خروج؟','تحتاج 
 /* ---------- log ---------- */
 function logText(l){const x=l.data||{},on=x.d?' · يوم '+dmy(x.d):'';
   switch(l.act){
-    case'add':return[x.kind==='buy'?'+':'−',x.kind==='buy'?'add':'del',`${KIND[x.kind]||''} $ ${fmt(x.usd)} × ${fmt(x.rate)} = ${fmt(x.iqd)}${x.name?' · '+x.name:''}${on}`];
+    case'add':return[x.kind==='buy'?'+':'−',x.kind==='buy'?'del':'add',`${KIND[x.kind]||''} $ ${fmt(x.usd)} × ${fmt(x.rate)} = ${fmt(x.iqd)}${x.name?' · '+x.name:''}${on}`];
     case'edit':return['✎','edit',`تعديل ${x.name}: $ ${fmt(x.from_usd)} × ${fmt(x.from_rate)} ← $ ${fmt(x.usd)} × ${fmt(x.rate)}${on}`];
     case'del':return['×','del',`حذف ${KIND[x.kind]||''} $ ${fmt(x.usd)} · ${x.name}${on}`];
     case'rates':return['₪','edit',`سعر جديد: شراء ${fmt(x.buy)} · بيع ${fmt(x.sell)} (كان ${fmt(x.old_buy)} / ${fmt(x.old_sell)})`];
@@ -241,7 +241,7 @@ function buildPages(){
   const pages=[];let i=0;const n=rows.length;
   while(i<n||!pages.length){
     const cap=Math.floor((H-TOP-BOT)/ROW);let body='';const start=i;
-    for(;i<n&&i-start<cap;i++){const x=rows[i],c=x.kind==='buy'?'bl':'rd';
+    for(;i<n&&i-start<cap;i++){const x=rows[i],c=x.kind==='buy'?'rd':'bl';
       body+=`<tr><td class="c">${i+1}</td><td class="c num">${hm(x.ts)}</td><td class="n">${esc(x.name)}</td><td class="c ${c}" style="font-weight:700">${KIND[x.kind]}</td>`+
         `<td class="x"><span class="am ${c}"><i>$</i><span>${fmt(x.usd)}</span></span></td><td class="x" style="text-align:left">${fmt(x.rate)}</td><td class="x"><span class="am"><i>د.ع.</i><span>${fmt(x.iqd)}</span></span></td></tr>`}
     const used=TOP+(i-start)*ROW;let fits=false;

@@ -107,17 +107,17 @@ body:not(.mgr) .rates{grid-template-columns:1fr 1fr}
 .haml .hk{display:flex;flex-direction:column}.haml .hk b{font-size:20px;color:var(--navy)}.haml .hk small{font-size:12px;color:var(--mute)}
 .haml .hv{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.haml #hU{font-size:clamp(22px,6vw,30px);font-weight:700}.haml #hI{font-size:15px;font-weight:600;color:var(--mute)}
 .pos{color:var(--ok)!important}.neg2{color:var(--out)!important}
-.bal{cursor:default}.bal.buy .v{color:var(--in)}.bal.sell .v{color:var(--out)}
+.bal{cursor:default}.bal.buy .v{color:var(--out)}.bal.sell .v{color:var(--in)}
 .entry{grid-template-columns:1fr 1fr!important}
 .kind{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:12px;padding:4px;gap:4px}
 .kind button{border:0;background:transparent;min-height:44px;border-radius:9px;font-weight:700;color:var(--mute);font-size:16px}
-.kind button.on[data-k=buy]{background:var(--in);color:#fff}.kind button.on[data-k=sell]{background:var(--out);color:#fff}
+.kind button.on[data-k=buy]{background:var(--out);color:#fff}.kind button.on[data-k=sell]{background:var(--in);color:#fff}
 .full{grid-column:1/-1}
 .lb{display:flex;flex-direction:column;gap:4px}.lb span{font-size:12.5px;color:var(--mute)}
 .calc{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;background:var(--bg);border-radius:12px;padding:10px 14px}
 .calc span{color:var(--mute);font-size:14px}.calc b{font-size:24px;color:var(--navy)}
-.go{grid-column:1/-1;height:54px;border:0;color:#fff;font-weight:700;font-size:18px}.go.buy{background:var(--in)}.go.sell{background:var(--out)}
-.led td.k{font-weight:700;text-align:center}.led td.k.b{color:var(--in)}.led td.k.s{color:var(--out)}
+.go{grid-column:1/-1;height:54px;border:0;color:#fff;font-weight:700;font-size:18px}.go.buy{background:var(--out)}.go.sell{background:var(--in)}
+.led td.k{font-weight:700;text-align:center}.led td.k.b{color:var(--out)}.led td.k.s{color:var(--in)}
 .rdlg .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .dir2 .on.i{background:var(--in);color:#fff;border-color:var(--in)}.dir2 .on.o{background:var(--out);color:#fff;border-color:var(--out)}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -200,7 +200,7 @@ dialog label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
 .pg .sum td{height:32px;border:1.5px solid #000;padding:0 12px;font-weight:700}
 .pg .sum td.l{width:32%;text-align:right;background:#fff;font-size:16px;color:#000}
 .pg .sum td.v{text-align:left;color:#fff;font-size:19px}
-.pg .sum .b td.v{background:#2f4a87}.pg .sum .r td.v{background:#d9605a}.pg .sum .w td.v{background:#fff;color:#000}
+.pg .sum .b td.v{background:#d9605a}.pg .sum .r td.v{background:#2f4a87}.pg .sum .w td.v{background:#fff;color:#000}
 .pg td.c{text-align:center;font-weight:600}.pg .pr{text-align:left;font-size:16px;font-weight:700;color:#444}
 .pg .pf{position:absolute;bottom:14px;left:36px;right:36px;display:flex;justify-content:space-between;font-size:11px;color:#888}
 @media(max-width:600px){.grid{grid-template-columns:1.8em minmax(0,1fr) minmax(0,6.2em) minmax(0,6.2em);gap:6px;padding:0 10px}.entry{grid-template-columns:1fr}.bal{padding:13px}.qr{grid-template-columns:1fr;justify-items:center;text-align:center}.ug{margin-right:0}}
@@ -308,7 +308,7 @@ dialog label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
 
 <dialog id="dlg">
  <h3>تعديل العملية</h3>
- <div class="dir2"><button type="button" class="i" id="eIn">شراء</button><button type="button" class="o" id="eOut">بيع</button></div>
+ <div class="dir2"><button type="button" class="o" id="eIn">شراء</button><button type="button" class="i" id="eOut">بيع</button></div>
  <label for="eNm">اسم الزبون</label><input class="fld" id="eNm" list="names">
  <label for="eAm">المبلغ بالدولار</label><input class="fld amt" id="eAm" inputmode="numeric">
  <label for="eRt">السعر لكل 100$</label><input class="fld amt" id="eRt" inputmode="numeric">
@@ -339,6 +339,6 @@ dialog label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
 <script src="lib/supabase.js"></script>
 <script src="lib/qrcode.js"></script>
 <script src="config.js?v=1"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

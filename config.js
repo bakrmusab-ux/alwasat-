@@ -1,1 +1,1 @@
-window.WASAT_CONFIG={url:"__SUPABASE_URL__",key:"__SUPABASE_KEY__"};
+window.WASAT_CONFIG={url:"https://xxqrrlgpzdrzkezgvfto.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh4cXJybGdwemRyemtlemd2ZnRvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3NTY5NzMsImV4cCI6MjExMjMzMjk3M30.kmUvsgJWwvlpAE7KGtmpdkUm0pkuTTlwNGWqNAeLtK0"};
